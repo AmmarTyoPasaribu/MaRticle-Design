@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MaRticle Design — A premium visual tool for designing particle effects interactively in the browser.">
+    <title>MaRticle Design — Particle System Designer</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Space Background Stars -->
+    <div class="space-bg" id="spaceBg"></div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <h1 class="logo">
+                <img src="logo.png" alt="MaRticle" class="logo-img">
+                <span class="logo-text">MaRticle Design</span>
+            </h1>
+        </div>
+        <div class="header-center">
+            <!-- Undo/Redo -->
+            <button class="btn btn-icon" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+            </button>
+            <button class="btn btn-icon" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+            </button>
+        </div>
+        <div class="header-right">
+            <div class="stats-bar">
+                <div class="stat" id="fpsDisplay">
+                    <span class="stat-label">FPS</span>
+                    <span class="stat-value" id="fpsValue">60</span>
+                </div>
+                <div class="stat" id="particleCountDisplay">
+                    <span class="stat-label">Particles</span>
+                    <span class="stat-value" id="particleCount">0</span>
+                </div>
+            </div>
+            <!-- Fullscreen -->
+            <button class="btn btn-icon" id="fullscreenBtn" title="Fullscreen Preview (F)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+            <!-- Share Link -->
+            <button class="btn btn-icon" id="shareLinkBtn" title="Copy Share Link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <!-- Control Panel -->
+        <aside class="control-panel" id="controlPanel">
+            <!-- Layers Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">📚</span> Layers
+                    <span class="emitter-count" id="layerCount">1</span>
+                </h2>
+                <div class="layers-list" id="layersList"></div>
+                <button class="btn btn-sm" id="addLayerBtn" style="width:100%;margin-top:6px">➕ Add Layer (Random Preset)</button>
+            </section>
+
+            <!-- Presets Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🎨</span> Presets
+                </h2>
+                <div class="presets-grid" id="presetsGrid"></div>
+                <div class="preset-actions">
+                    <button class="btn btn-primary" id="randomPresetBtn" title="Generate random parameters">
+                        <span>🎲</span> Random
+                    </button>
+                    <button class="btn btn-secondary" id="savePresetBtn" title="Save current settings">
+                        <span>💾</span> Save
+                    </button>
+                    <button class="btn btn-secondary" id="deletePresetBtn" title="Delete custom preset" style="display:none">
+                        <span>🗑️</span> Del
+                    </button>
+                </div>
+            </section>
+
+            <!-- Emission Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">💫</span> Emission
+                </h2>
+                <div class="control-group">
+                    <label class="control-label">
+                        <span>Emission Rate</span>
+                        <span class="control-value" id="emissionRateValue">100</span>
+                    </label>
+                    <input type="range" class="slider" id="emissionRate" min="0" max="1000" value="100" step="1">
+                </div>
+                <div class="control-row">
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Life Min</span>
+                            <span class="control-value" id="lifetimeMinValue">1.0</span>
+                        </label>
+                        <input type="range" class="slider" id="lifetimeMin" min="0.1" max="10" value="1" step="0.1">
+                    </div>
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Life Max</span>
+                            <span class="control-value" id="lifetimeMaxValue">3.0</span>
+                        </label>
+                        <input type="range" class="slider" id="lifetimeMax" min="0.1" max="10" value="3" step="0.1">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Movement Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🚀</span> Movement
+                </h2>
+                <div class="control-row">
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Speed Min</span>
+                            <span class="control-value" id="speedMinValue">50</span>
+                        </label>
+                        <input type="range" class="slider" id="speedMin" min="0" max="1000" value="50" step="1">
+                    </div>
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Speed Max</span>
+                            <span class="control-value" id="speedMaxValue">150</span>
+                        </label>
+                        <input type="range" class="slider" id="speedMax" min="0" max="1000" value="150" step="1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">
+                        <span>Direction</span>
+                        <span class="control-value" id="directionValue">270°</span>
+                    </label>
+                    <input type="range" class="slider" id="direction" min="0" max="360" value="270" step="1">
+                </div>
+                <div class="control-group">
+                    <label class="control-label">
+                        <span>Spread</span>
+                        <span class="control-value" id="spreadValue">30°</span>
+                    </label>
+                    <input type="range" class="slider" id="spread" min="0" max="360" value="30" step="1">
+                </div>
+                <div class="control-row">
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Gravity X</span>
+                            <span class="control-value" id="gravityXValue">0</span>
+                        </label>
+                        <input type="range" class="slider" id="gravityX" min="-500" max="500" value="0" step="1">
+                    </div>
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Gravity Y</span>
+                            <span class="control-value" id="gravityYValue">0</span>
+                        </label>
+                        <input type="range" class="slider" id="gravityY" min="-500" max="500" value="0" step="1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">
+                        <span>Turbulence</span>
+                        <span class="control-value" id="turbulenceValue">0</span>
+                    </label>
+                    <input type="range" class="slider" id="turbulence" min="0" max="20" value="0" step="0.1">
+                </div>
+            </section>
+
+            <!-- Appearance Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🎭</span> Appearance
+                </h2>
+                <div class="control-group">
+                    <label class="control-label"><span>Particle Shape</span></label>
+                    <select class="select-input" id="particleShape">
+                        <option value="circle">● Circle</option>
+                        <option value="square">■ Square</option>
+                        <option value="star">★ Star</option>
+                        <option value="triangle">▲ Triangle</option>
+                        <option value="heart">♥ Heart</option>
+                    </select>
+                </div>
+                <div class="control-row">
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Size Start</span>
+                            <span class="control-value" id="sizeStartValue">8</span>
+                        </label>
+                        <input type="range" class="slider" id="sizeStart" min="1" max="100" value="8" step="1">
+                    </div>
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Size End</span>
+                            <span class="control-value" id="sizeEndValue">2</span>
+                        </label>
+                        <input type="range" class="slider" id="sizeEnd" min="0" max="100" value="2" step="1">
+                    </div>
+                </div>
+                <div class="control-row">
+                    <div class="control-group half">
+                        <label class="control-label"><span>Color Start</span></label>
+                        <div class="color-picker-wrap">
+                            <input type="color" class="color-picker" id="colorStart" value="#ff6600">
+                            <span class="color-hex" id="colorStartHex">#ff6600</span>
+                        </div>
+                    </div>
+                    <div class="control-group half">
+                        <label class="control-label"><span>Color End</span></label>
+                        <div class="color-picker-wrap">
+                            <input type="color" class="color-picker" id="colorEnd" value="#ff0000">
+                            <span class="color-hex" id="colorEndHex">#ff0000</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Color Randomization Toggle -->
+                <div class="control-group">
+                    <label class="toggle-label">
+                        <span>🌈 Random Colors</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="colorRandom">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                </div>
+                <div class="control-row">
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Opacity Start</span>
+                            <span class="control-value" id="opacityStartValue">1.0</span>
+                        </label>
+                        <input type="range" class="slider" id="opacityStart" min="0" max="1" value="1" step="0.01">
+                    </div>
+                    <div class="control-group half">
+                        <label class="control-label">
+                            <span>Opacity End</span>
+                            <span class="control-value" id="opacityEndValue">0.0</span>
+                        </label>
+                        <input type="range" class="slider" id="opacityEnd" min="0" max="1" value="0" step="0.01">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Emitter Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🎯</span> Emitter
+                </h2>
+                <div class="control-group">
+                    <label class="control-label"><span>Shape</span></label>
+                    <select class="select-input" id="emitterShape">
+                        <option value="point">⊙ Point</option>
+                        <option value="circle">◯ Circle</option>
+                        <option value="line">━ Line</option>
+                        <option value="rectangle">▭ Rectangle</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">
+                        <span>Emitter Size</span>
+                        <span class="control-value" id="emitterSizeValue">50</span>
+                    </label>
+                    <input type="range" class="slider" id="emitterSize" min="1" max="500" value="50" step="1">
+                </div>
+                <div class="control-group">
+                    <label class="control-label"><span>Blend Mode</span></label>
+                    <select class="select-input" id="blendMode">
+                        <option value="additive">✦ Additive (Glow)</option>
+                        <option value="normal">◼ Normal</option>
+                    </select>
+                </div>
+                <!-- Mouse Emitter Toggle -->
+                <div class="control-group">
+                    <label class="toggle-label">
+                        <span>🖱️ Mouse Emitter</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="mouseEmitter">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                    <p class="control-hint" id="mouseHint" style="display:none">Click & drag on canvas to emit particles</p>
+                </div>
+                <!-- Multi-Emitter -->
+                <div class="control-group">
+                    <label class="control-label"><span>Multi-Emitter</span></label>
+                    <div class="emitter-controls">
+                        <button class="btn btn-sm" id="addEmitterBtn" title="Add emitter at random position">➕ Add</button>
+                        <button class="btn btn-sm" id="removeEmitterBtn" title="Remove last emitter">➖ Remove</button>
+                        <button class="btn btn-sm" id="resetEmittersBtn" title="Reset to single center emitter">🔄 Reset</button>
+                        <span class="emitter-count" id="emitterCount">1</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">⏱️</span> Timeline
+                </h2>
+                <div class="control-group">
+                    <label class="toggle-label">
+                        <span>Auto Color Cycle</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="timelineColorCycle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label class="toggle-label">
+                        <span>Size Pulse</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="timelineSizePulse">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">
+                        <span>Cycle Speed</span>
+                        <span class="control-value" id="timelineSpeedValue">1.0</span>
+                    </label>
+                    <input type="range" class="slider" id="timelineSpeed" min="0.1" max="5" value="1" step="0.1">
+                </div>
+            </section>
+
+            <!-- Background Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🖼️</span> Background
+                </h2>
+                <div class="control-group">
+                    <label class="control-label"><span>Canvas Background</span></label>
+                    <div class="bg-options">
+                        <button class="bg-btn active" data-bg="#0a0a1a" style="background:#0a0a1a" title="Dark"></button>
+                        <button class="bg-btn" data-bg="#ffffff" style="background:#ffffff" title="Light"></button>
+                        <button class="bg-btn" data-bg="#1a1a2e" style="background:#1a1a2e" title="Navy"></button>
+                        <button class="bg-btn" data-bg="#0d1117" style="background:#0d1117" title="GitHub Dark"></button>
+                        <button class="bg-btn" data-bg="#000000" style="background:#000000" title="Black"></button>
+                        <div class="color-picker-wrap">
+                            <input type="color" class="color-picker" id="bgColorCustom" value="#0a0a1a" title="Custom color">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Export Section -->
+            <section class="panel-section">
+                <h2 class="section-title">
+                    <span class="section-icon">📦</span> Export / Import
+                </h2>
+                <div class="export-buttons">
+                    <button class="btn btn-export" id="exportJSON" title="Download JSON config">
+                        <span>📄</span> Export JSON
+                    </button>
+                    <button class="btn btn-export" id="importJSON" title="Import JSON config">
+                        <span>📥</span> Import JSON
+                    </button>
+                    <button class="btn btn-export" id="exportWebM" title="Record 5s WebM video">
+                        <span>🎬</span> Record WebM
+                    </button>
+                    <button class="btn btn-export" id="exportPNG" title="Save current frame as PNG">
+                        <span>🖼️</span> PNG Frame
+                    </button>
+                    <button class="btn btn-export" id="exportJS" title="Copy standalone JS code">
+                        <span>📋</span> Copy JS Code
+                    </button>
+                    <button class="btn btn-export" id="shareLinkBtn2" title="Copy shareable link">
+                        <span>🔗</span> Share Link
+                    </button>
+                </div>
+                <input type="file" id="importJSONInput" accept=".json" style="display:none">
+            </section>
+        </aside>
+
+        <!-- Preview Area -->
+        <section class="preview-area">
+            <!-- Playback Controls -->
+            <div class="playback-controls" id="playbackControls">
+                <button class="btn btn-playback" id="playPauseBtn" title="Play/Pause (Space)">
+                    <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="pauseIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button class="btn btn-playback" id="resetBtn" title="Reset (R)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                </button>
+                <button class="btn btn-playback" id="burstBtn" title="Burst 200 particles (B)">
+                    <span>💥</span> Burst
+                </button>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="canvas-container" id="canvasContainer">
+                <canvas id="particleCanvas"></canvas>
+                <!-- FPS Graph -->
+                <canvas id="fpsGraph" class="fps-graph" width="120" height="40"></canvas>
+            </div>
+
+            <!-- Recording indicator -->
+            <div class="recording-indicator" id="recordingIndicator" style="display:none">
+                <span class="rec-dot"></span> REC
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Save Preset Modal -->
+    <div class="modal-overlay" id="savePresetModal" style="display:none">
+        <div class="modal">
+            <h3>💾 Save Custom Preset</h3>
+            <input type="text" class="text-input" id="presetNameInput" placeholder="Enter preset name..." maxlength="30" autocomplete="off">
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelSavePreset">Cancel</button>
+                <button class="btn btn-primary" id="confirmSavePreset">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Preset Modal -->
+    <div class="modal-overlay" id="deletePresetModal" style="display:none">
+        <div class="modal">
+            <h3>🗑️ Delete Custom Preset</h3>
+            <p style="color:var(--text-secondary); margin-bottom:16px;">Select a custom preset to delete:</p>
+            <div id="deletePresetList" class="delete-preset-list"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelDeletePreset">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="particle-system.js"></script>
+    <script src="presets.js"></script>
+    <script src="export.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
