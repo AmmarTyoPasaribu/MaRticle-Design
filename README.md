@@ -1,44 +1,81 @@
-# MaRticle Design ✨
+<p><img src="assets/icon.svg" alt="" width="84"></p>
 
-A premium, interactive particle system designer built with vanilla HTML, CSS, and JavaScript. Create stunning particle effects in real-time with an intuitive visual editor, multiple layers, and 18 built-in presets.
+# MaRticle Design
 
-## ✨ Features
+Design particle effects in the browser, then export them as a web page, a script, a video, a PNG or a sprite sheet. No account, no install, nothing is uploaded. The interface is available in English and Indonesian.
 
-- **18 Built-in Presets** — Fire, Rain, Snow, Smoke, Sparkle, Explosion, Confetti, Fireflies, Galaxy, Bubbles, Aurora, Meteor, Waterfall, Sakura, Lightning, Lava, Matrix, and Nebula
-- **Multi-Layer System** — Run multiple particle effects simultaneously on the same canvas
-- **Random Preset Generator** — Randomize all parameters (shape, colors, speed, etc.) with one click
-- **5 Particle Shapes** — Circle, Square, Star, Triangle, and Heart
-- **Mouse Interaction** — Click and drag on the canvas to emit particles at cursor position
-- **Color Randomization** — Toggle rainbow mode for random HSL colors per particle
-- **Timeline Animation** — Auto color cycling and size pulsing with adjustable speed
-- **Multi-Emitter** — Add, remove, and reset multiple emitter positions
-- **Undo/Redo** — Full history with Ctrl+Z / Ctrl+Y support
-- **Fullscreen Mode** — Immersive full-screen preview
-- **Export Options** — JSON config, WebM recording, PNG frame, and copyable JS code
-- **Import JSON** — Load previously exported configurations
-- **Shareable Links** — Encode config into a URL and share with others
-- **Real-time FPS Graph** — Performance monitoring overlay
-- **Custom Presets** — Save and manage your own preset configurations
-- **Keyboard Shortcuts** — Quick access to common actions
+![The editor: effects on the left, live preview in the middle, controls on the right](assets/preview.png)
 
-## ⌨️ Keyboard Shortcuts
+## How it works
+
+| Step | What goes in | What you do |
+|---|---|---|
+| **1. Pick** | One of 26 ready-made effects, a random one, a saved one, a `.json` project or a share link | Click to open it, or press `+` to stack it on the current effect |
+| **2. Adjust** | Up to 8 layers, each with its own shape, colours, amount, movement and emitter | Move the controls and drag the emitter rings on the canvas. Point at a control to read what it does |
+| **3. Export** | The effect on the canvas | Choose a format from the table below |
+
+## What you can export
+
+| Format | You get | Use it for |
+|---|---|---|
+| Web page | One self-contained `.html` | Opening anywhere, or as the start of a page |
+| Script | One `.js` with no dependencies | Adding the effect behind any element of your site |
+| Video | `.mp4` or `.webm`, 30 or 60 fps, optional seamless loop | Video editors, social posts, slides |
+| PNG | The current frame, up to 4× size, optional transparency | Posters, thumbnails, design tools |
+| Sprite sheet | 16, 36 or 64 transparent frames, cropped to the effect, optional seamless loop | Unity, Godot, Unreal, Phaser, CSS |
+| Project | `.json` with every layer and setting | Backups, moving to another computer |
+| Share link | A URL that contains the whole effect | Sending an editable copy |
+
+The exported page and script contain the same engine as the editor, so they look like the preview. Video needs a browser with WebCodecs, such as a current Chrome, Edge or Safari.
+
+### Using the script on your site
+
+```html
+<div data-marticle="campfire" style="height: 400px">Your content</div>
+<script src="campfire.js"></script>
+```
+
+Or start and control it yourself:
+
+```js
+const fx = MaRticle["campfire"]("#hero");
+fx.pause(); fx.play(); fx.burst(200); fx.destroy();
+```
+
+It pauses while off screen and shows a still frame to visitors who ask for reduced motion.
+
+## Shortcuts
 
 | Key | Action |
-|-----|--------|
-| `Space` | Play / Pause |
-| `R` | Reset particles |
-| `B` | Burst 200 particles |
-| `F` | Toggle fullscreen |
-| `Ctrl+Z` | Undo |
-| `Ctrl+Y` | Redo |
+|---|---|
+| `Space` | Play or pause |
+| `R` | Restart |
+| `B` | Burst of 200 particles |
+| `G` | Show or hide emitter guides |
+| `F` | Preview only (`Esc` to return) |
+| `Ctrl+Z` / `Ctrl+Y` | Undo or redo |
+| `Ctrl+E` | Export |
+| Double-click the canvas | Add an emitter |
 
-## 🛠️ Tech Stack
+## Run it locally
 
-| Layer | Technology |
-|-------|------------|
-| Core | HTML5, CSS3, JavaScript (ES6+) |
-| Rendering | Canvas 2D API |
-| Styling | Vanilla CSS, Glassmorphism, Dark Theme |
-| Typography | Google Fonts (Inter) |
-| Storage | localStorage (custom presets) |
-| Hosting | Vercel |
+Open `index.html`, or serve the folder:
+
+```sh
+npx serve .
+```
+
+There is no build step.
+
+## Code map
+
+| File | Role |
+|---|---|
+| `js/engine.js` | Simulation and drawing. Self-contained, because exports embed it |
+| `js/presets.js` | Built-in effects, random generator, saved effects |
+| `js/strings.js` | Interface text in both languages, and the list of controls |
+| `js/export.js` | HTML, script, PNG, sprite sheet, project and link |
+| `js/video.js` | Frame-by-frame MP4 and WebM |
+| `js/app.js` | The editor |
+
+To add a preset, append an entry to `PRESETS` in `js/presets.js`. A layer only lists settings that differ from `DEFAULTS` in `js/engine.js`. Project files and links made with the first version still open.
